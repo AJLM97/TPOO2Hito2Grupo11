@@ -20,7 +20,16 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import edu.unla.epicentro_gourmet.dtos.SolicitudPlato;
+import edu.unla.epicentro_gourmet.entities.Plato;
+import edu.unla.epicentro_gourmet.services.EnumResultadoGuardadoPlato;
+import jakarta.validation.Valid;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
+
+import java.util.stream.Collectors;
 import java.util.List;
 import java.util.Optional;
 
@@ -81,6 +90,57 @@ public class PlatoRestController {
                 .map(RespuestaPlato::desde)
                 .toList();
         return ResponseEntity.ok(platos);
+    }
+
+    @PostMapping
+    @Operation(summary = "Crear un plato en una unidad de venta",
+            description = "Crea un plato nuevo en la unidad indicada. Si existe un plato dado de baja con el mismo "
+                    + "nombre, lo reactiva con los datos nuevos. No se permiten dos platos activos con el mismo "
+                    + "nombre en una unidad (sin distinguir mayúsculas).")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Plato creado",
+                    content = @Content(schema = @Schema(implementation = RespuestaPlato.class))),
+            @ApiResponse(responseCode = "200", description = "Se reactivó un plato dado de baja con ese nombre",
+                    content = @Content(schema = @Schema(implementation = RespuestaPlato.class))),
+            @ApiResponse(responseCode = "400", description = "Datos inválidos", content = @Content),
+            @ApiResponse(responseCode = "404", description = "La unidad de venta no existe", content = @Content),
+            @ApiResponse(responseCode = "409", description = "Ya existe un plato activo con ese nombre en la unidad",
+                    content = @Content)
+    })
+    public ResponseEntity<?> crear(@Valid @RequestBody SolicitudPlato solicitud, BindingResult result) {
+        if (result.hasErrors()) {
+            String detalle = result.getFieldErrors().stream()
+                    .map(error -> error.getField() + ": " + error.getDefaultMessage())
+                    .collect(Collectors.joining("; "));
+            return ResponseEntity.badRequest()
+                    .body(ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detalle));
+        }
+
+        Optional<UnidadVenta> unidad = unidadVentaService.findById(solicitud.getUnidadId());
+        if (unidad.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ProblemDetail.forStatusAndDetail(
+                    HttpStatus.NOT_FOUND, "No existe una unidad de venta con id " + solicitud.getUnidadId()));
+        }
+
+        String nombre = solicitud.getNombre().trim();
+        Plato candidato = new Plato(nombre, solicitud.getPrecioVenta(), solicitud.getCostoProduccion(), unidad.get());
+        EnumResultadoGuardadoPlato resultado = platoService.altaOReactivar(candidato);
+
+        if (resultado == EnumResultadoGuardadoPlato.NOMBRE_DUPLICADO) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(ProblemDetail.forStatusAndDetail(
+                    HttpStatus.CONFLICT, "Ya existe un plato activo con el nombre '" + nombre + "' en esta unidad"));
+        }
+
+        Optional<Plato> guardado = platoService.findByUnidadVenta(unidad.get()).stream()
+                .filter(plato -> plato.getNombre().equalsIgnoreCase(nombre))
+                .findFirst();
+        if (guardado.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ProblemDetail.forStatusAndDetail(
+                    HttpStatus.INTERNAL_SERVER_ERROR, "El plato se guardó pero no pudo recuperarse"));
+        }
+
+        HttpStatus estado = (resultado == EnumResultadoGuardadoPlato.CREADO) ? HttpStatus.CREATED : HttpStatus.OK;
+        return ResponseEntity.status(estado).body(RespuestaPlato.desde(guardado.get()));
     }
 
     private String validarFiltros(Double precioMin, Double precioMax) {
