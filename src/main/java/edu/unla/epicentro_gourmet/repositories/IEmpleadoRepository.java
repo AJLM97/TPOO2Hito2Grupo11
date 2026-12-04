@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import edu.unla.epicentro_gourmet.dtos.RespuestaEmpleadoDTO;
 
 import java.io.Serializable;
 import java.util.List;
