@@ -2,6 +2,7 @@ package edu.unla.epicentro_gourmet.services.implementation;
 
 import edu.unla.epicentro_gourmet.dtos.FiltroEmpleadoDTO;
 import edu.unla.epicentro_gourmet.dtos.InformacionEmpleadoDTO;
+import edu.unla.epicentro_gourmet.dtos.RespuestaEmpleadoDTO;
 import edu.unla.epicentro_gourmet.entities.*;
 import edu.unla.epicentro_gourmet.repositories.IEmpleadoRepository;
 import edu.unla.epicentro_gourmet.services.EnumResultadoAltaEmpleado;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.Period;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -180,6 +182,108 @@ public class EmpleadoService implements IEmpleadoService {
                 .filter(e -> f.getIngresoHasta() == null || !e.getFechaIngreso().isAfter(f.getIngresoHasta()))
                 .toList();
     }
+
+    @Override
+    public Optional<RespuestaEmpleadoDTO> findDtoEmpleadoActivoById(long id) {
+        Optional<RespuestaEmpleadoDTO> dtoOptional;
+
+        Optional<Empleado> empleadoOptional = empleadoRepository.findById(id);
+        if (empleadoOptional.isPresent() && empleadoOptional.get().isActivo()) {
+            Empleado empleado = empleadoOptional.get();
+            if (empleado instanceof Cocinero cocinero) {
+                dtoOptional = Optional.of(new RespuestaEmpleadoDTO(
+                        empleado.getId(),
+                        empleado.getNombre(),
+                        empleado.getApellido(),
+                        empleado.getDni(),
+                        empleado.getFechaNacimiento(),
+                        empleado.getFechaIngreso(),
+                        cocinero.getCategoria().name()
+                ));
+            } else if (empleado instanceof Cajero cajero) {
+                dtoOptional = Optional.of(new RespuestaEmpleadoDTO(
+                        empleado.getId(),
+                        empleado.getNombre(),
+                        empleado.getApellido(),
+                        empleado.getDni(),
+                        empleado.getFechaNacimiento(),
+                        empleado.getFechaIngreso(),
+                        cajero.getTurnoTrabajo().name()
+                ));
+            } else {
+                dtoOptional = Optional.empty();
+            }
+        } else {
+            dtoOptional = Optional.empty();
+        }
+
+        return dtoOptional;
+    }
+
+    @Override
+    public List<RespuestaEmpleadoDTO> findAllDtoEmpleadoActivo() {
+        List<RespuestaEmpleadoDTO> dtos = new ArrayList<RespuestaEmpleadoDTO>();
+        for (Empleado empleado : empleadoRepository.findAll()) {
+            if (!empleado.isActivo()) {
+                if (empleado instanceof Cocinero cocinero) {
+                    dtos.add(new RespuestaEmpleadoDTO(
+                            empleado.getId(),
+                            empleado.getNombre(),
+                            empleado.getApellido(),
+                            empleado.getDni(),
+                            empleado.getFechaNacimiento(),
+                            empleado.getFechaIngreso(),
+                            cocinero.getCategoria().name()
+                    ));
+                } else if (empleado instanceof Cajero cajero) {
+                    dtos.add(new RespuestaEmpleadoDTO(
+                            empleado.getId(),
+                            empleado.getNombre(),
+                            empleado.getApellido(),
+                            empleado.getDni(),
+                            empleado.getFechaNacimiento(),
+                            empleado.getFechaIngreso(),
+                            cajero.getTurnoTrabajo().name()
+                    ));
+                }
+            }
+        }
+        return dtos;
+    }
+
+    @Override
+    public List<RespuestaEmpleadoDTO> findAllDtoEmpleadoActivoByUnidadVentaAndTipoEmpleadoAndAntiguedadBetween(UnidadVenta unidadVenta, String tipoEmpleado, long antiguedadMinima, long antiguedadMaxima) {
+        List<RespuestaEmpleadoDTO> dtos = new ArrayList<RespuestaEmpleadoDTO>();
+
+        for (Empleado empleado : empleadoRepository.findByUnidadAndActivoTrue(unidadVenta)) {
+            long antiguedad = Period.between(empleado.getFechaIngreso(), LocalDate.now()).getYears();
+            if (antiguedad >= antiguedadMinima && antiguedad <= antiguedadMaxima) {
+                if (empleado instanceof Cocinero cocinero && (tipoEmpleado.equalsIgnoreCase("AMBOS") || tipoEmpleado.equalsIgnoreCase("COCINERO"))) {
+                    dtos.add(new RespuestaEmpleadoDTO(
+                            empleado.getId(),
+                            empleado.getNombre(),
+                            empleado.getApellido(),
+                            empleado.getDni(),
+                            empleado.getFechaNacimiento(),
+                            empleado.getFechaIngreso(),
+                            cocinero.getCategoria().name()
+                    ));
+                } else if (empleado instanceof Cajero cajero && (tipoEmpleado.equalsIgnoreCase("AMBOS") || tipoEmpleado.equalsIgnoreCase("CAJERO"))) {
+                    dtos.add(new RespuestaEmpleadoDTO(
+                            empleado.getId(),
+                            empleado.getNombre(),
+                            empleado.getApellido(),
+                            empleado.getDni(),
+                            empleado.getFechaNacimiento(),
+                            empleado.getFechaIngreso(),
+                            "CAJERO_" + cajero.getTurnoTrabajo().name()
+                    ));
+                }
+            }
+        }
+
+        return dtos;
+    }    
 
     private boolean contiene(String valor, String texto) {
         return texto == null || texto.isBlank()
