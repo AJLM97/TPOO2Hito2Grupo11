@@ -221,10 +221,47 @@ public class EmpleadoService implements IEmpleadoService {
     }
 
     @Override
+    public Optional<RespuestaEmpleadoDTO> findDtoEmpleadoActivoByDni(long dni) {
+        Optional<RespuestaEmpleadoDTO> dtoOptional;
+
+        Optional<Empleado> empleadoOptional = empleadoRepository.findByDni(dni);
+        if (empleadoOptional.isPresent() && empleadoOptional.get().isActivo()) {
+            Empleado empleado = empleadoOptional.get();
+            if (empleado instanceof Cocinero cocinero) {
+                dtoOptional = Optional.of(new RespuestaEmpleadoDTO(
+                        empleado.getId(),
+                        empleado.getNombre(),
+                        empleado.getApellido(),
+                        empleado.getDni(),
+                        empleado.getFechaNacimiento(),
+                        empleado.getFechaIngreso(),
+                        cocinero.getCategoria().name()
+                ));
+            } else if (empleado instanceof Cajero cajero) {
+                dtoOptional = Optional.of(new RespuestaEmpleadoDTO(
+                        empleado.getId(),
+                        empleado.getNombre(),
+                        empleado.getApellido(),
+                        empleado.getDni(),
+                        empleado.getFechaNacimiento(),
+                        empleado.getFechaIngreso(),
+                        cajero.getTurnoTrabajo().name()
+                ));
+            } else {
+                dtoOptional = Optional.empty();
+            }
+        } else {
+            dtoOptional = Optional.empty();
+        }
+
+        return dtoOptional;
+    }
+
+    @Override
     public List<RespuestaEmpleadoDTO> findAllDtoEmpleadoActivo() {
         List<RespuestaEmpleadoDTO> dtos = new ArrayList<RespuestaEmpleadoDTO>();
         for (Empleado empleado : empleadoRepository.findAll()) {
-            if (!empleado.isActivo()) {
+            if (empleado.isActivo()) {
                 if (empleado instanceof Cocinero cocinero) {
                     dtos.add(new RespuestaEmpleadoDTO(
                             empleado.getId(),
@@ -243,7 +280,7 @@ public class EmpleadoService implements IEmpleadoService {
                             empleado.getDni(),
                             empleado.getFechaNacimiento(),
                             empleado.getFechaIngreso(),
-                            cajero.getTurnoTrabajo().name()
+                            "CAJERO_" + cajero.getTurnoTrabajo().name()
                     ));
                 }
             }
