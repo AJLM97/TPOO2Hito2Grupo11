@@ -3,7 +3,6 @@ package edu.unla.epicentro_gourmet.dtos;
 import edu.unla.epicentro_gourmet.entities.EnumCategoriaCocinero;
 import edu.unla.epicentro_gourmet.entities.EnumTurnoCajero;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -21,7 +20,7 @@ import java.time.LocalDate;
 @Getter
 @Setter
 @NoArgsConstructor
-public class SolicitudEmpleado {
+public class SolicitudEmpleadoDTO {
 
     @NotBlank(message = "El nombre es obligatorio")
     @Size(min = 3, max = 25, message = "El nombre debe tener entre 3 y 25 caracteres")

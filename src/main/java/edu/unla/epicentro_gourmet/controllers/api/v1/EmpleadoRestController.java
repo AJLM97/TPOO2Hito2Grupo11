@@ -1,6 +1,6 @@
 package edu.unla.epicentro_gourmet.controllers.api.v1;
 
-import edu.unla.epicentro_gourmet.dtos.SolicitudEmpleado;
+import edu.unla.epicentro_gourmet.dtos.SolicitudEmpleadoDTO;
 import edu.unla.epicentro_gourmet.dtos.InformacionEmpleadoDTO;
 import edu.unla.epicentro_gourmet.dtos.RespuestaEmpleadoDTO;
 import edu.unla.epicentro_gourmet.entities.Cajero;
@@ -133,7 +133,7 @@ public class EmpleadoRestController {
         })
         @Tag(name = "Empleado")
         @PostMapping(value = "/crear", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-        public ResponseEntity<?> createEmpleado(@Valid @RequestBody SolicitudEmpleado solicitud, BindingResult result,
+        public ResponseEntity<?> createEmpleado(@Valid @RequestBody SolicitudEmpleadoDTO solicitud, BindingResult result,
                         Authentication authentication) {
                 if (result.hasErrors()) {
                         return ResponseEntity.badRequest()
