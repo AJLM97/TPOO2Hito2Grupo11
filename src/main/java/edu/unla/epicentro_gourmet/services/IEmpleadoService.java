@@ -38,6 +38,8 @@ public interface IEmpleadoService {
 
     public Optional<RespuestaEmpleadoDTO> findDtoEmpleadoActivoById(long id);
 
+    public Optional<RespuestaEmpleadoDTO> findDtoEmpleadoActivoByDni(long dni);
+
     public List<RespuestaEmpleadoDTO> findAllDtoEmpleadoActivo();
 
     public List<RespuestaEmpleadoDTO> findAllDtoEmpleadoActivoByUnidadVentaAndTipoEmpleadoAndAntiguedadBetween(UnidadVenta unidadVenta, String tipoEmpleado, long antiguedadMinima, long antiguedadMaxima);
