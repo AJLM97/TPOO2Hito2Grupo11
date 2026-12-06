@@ -98,3 +98,4 @@ Proyecto desarrollado para la asignatura [Orientación a Objetos 2] - [2026 - Se
 
 | Tipo | Endpoint | Funcionalidad | Responsable | Pull-Request |
 |---|---|---|---|---|
+| POST | `/api/v1/festivales` | Crea un festival con sus fechas, temporada y configuración de costos. Controlador: `FestivalRestController`. | Thomas Gebhard Vogt ([@Thomy98](https://github.com/Thomy98)) | Pendiente |
