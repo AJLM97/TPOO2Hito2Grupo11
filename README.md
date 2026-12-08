@@ -98,4 +98,14 @@ Proyecto desarrollado para la asignatura [Orientación a Objetos 2] - [2026 - Se
 
 | Tipo | Endpoint | Funcionalidad | Responsable | Pull-Request |
 |---|---|---|---|---|
-| POST | `/api/v1/festivales` | Crea un festival con sus fechas, temporada y configuración de costos. Controlador: `FestivalRestController`. | Thomas Gebhard Vogt ([@Thomy98](https://github.com/Thomy98)) | Pendiente |
+| POST | `/api/v1/festivales` | Crea un festival con sus fechas, temporada y configuración de costos. Controlador: `FestivalRestController`. | Thomas Gebhard Vogt ([@Thomy98](https://github.com/Thomy98)) | [#56](https://github.com/AJLM97/TPOO2Hito2Grupo11/pull/56) |
+| GET | `/api/v1/festivales/{festivalId}/punto-equilibrio` | Reporte por unidad, exclusivo para administradores. Controlador: `FestivalRestController`. | Thomas Gebhard Vogt ([@Thomy98](https://github.com/Thomy98)) | [#57](https://github.com/AJLM97/TPOO2Hito2Grupo11/pull/57) |
+
+El GET admite los filtros opcionales `tipoUnidad` (`FOOD_TRUCK` o `PUESTO_DESARMABLE`),
+`equilibrioAlcanzado` (`true` o `false`) y `porcentajeMinimo` (finito y mayor o igual a cero,
+inclusive). Pueden combinarse; sin coincidencias devuelve `[]`. El porcentaje puede superar 100.
+Cada resultado incluye el identificador, el tipo de unidad y su cálculo individual; no se compensan
+ganancias entre unidades. Se calcula con las reglas existentes a la fecha actual. Si no existe el
+festival responde 404; si no puede calcular alguna unidad, 409; ante filtros inválidos, 400.
+Para usarlo desde Swagger, primero hay que iniciar sesión como administrador: sin iniciar sesión
+se redirige al login y con otro rol responde 403.
