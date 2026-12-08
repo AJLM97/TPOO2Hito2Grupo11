@@ -99,7 +99,7 @@ Proyecto desarrollado para la asignatura [Orientación a Objetos 2] - [2026 - Se
 | Tipo | Endpoint | Funcionalidad | Responsable | Pull-Request |
 |---|---|---|---|---|
 | POST | `/api/v1/festivales` | Crea un festival con sus fechas, temporada y configuración de costos. Controlador: `FestivalRestController`. | Thomas Gebhard Vogt ([@Thomy98](https://github.com/Thomy98)) | [#56](https://github.com/AJLM97/TPOO2Hito2Grupo11/pull/56) |
-| GET | `/api/v1/festivales/{festivalId}/punto-equilibrio` | Reporte por unidad, exclusivo para administradores. Controlador: `FestivalRestController`. | Thomas Gebhard Vogt ([@Thomy98](https://github.com/Thomy98)) | --- |
+| GET | `/api/v1/festivales/{festivalId}/punto-equilibrio` | Reporte por unidad, exclusivo para administradores. Controlador: `FestivalRestController`. | Thomas Gebhard Vogt ([@Thomy98](https://github.com/Thomy98)) | [#57](https://github.com/AJLM97/TPOO2Hito2Grupo11/pull/57) |
 
 El GET admite los filtros opcionales `tipoUnidad` (`FOOD_TRUCK` o `PUESTO_DESARMABLE`),
 `equilibrioAlcanzado` (`true` o `false`) y `porcentajeMinimo` (finito y mayor o igual a cero,
