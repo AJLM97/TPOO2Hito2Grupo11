@@ -100,6 +100,8 @@ Proyecto desarrollado para la asignatura [Orientación a Objetos 2] - [2026 - Se
 |---|---|---|---|---|
 | POST | `/api/v1/festivales` | Crea un festival con sus fechas, temporada y configuración de costos. Controlador: `FestivalRestController`. | Thomas Gebhard Vogt ([@Thomy98](https://github.com/Thomy98)) | [#56](https://github.com/AJLM97/TPOO2Hito2Grupo11/pull/56) |
 | GET | `/api/v1/festivales/{festivalId}/punto-equilibrio` | Reporte por unidad, exclusivo para administradores. Controlador: `FestivalRestController`. | Thomas Gebhard Vogt ([@Thomy98](https://github.com/Thomy98)) | [#57](https://github.com/AJLM97/TPOO2Hito2Grupo11/pull/57) |
+| POST | `/api/v1/empleado/crear` | Crea o reactiva un empleado en la unidad de venta del responsable y le envía al empleado un correo con sus credenciales. Controlador: `EmpleadoRestController`. | Alejandro Javier Ledesma Miño ([@AJLM97](https://github.com/AJLM97)) | [#55](https://github.com/AJLM97/TPOO2Hito2Grupo11/pull/55) |
+| GET | `/api/v1/empleado/lista-filtrada` | Devuelve una lista de empleados filtrados por unidad de venta, tipo de empleado y rango de antigüedad. Controlador: `EmpleadoRestController`. | Alejandro Javier Ledesma Miño ([@AJLM97](https://github.com/AJLM97)) | [#54](https://github.com/AJLM97/TPOO2Hito2Grupo11/pull/54) |
 
 El GET admite los filtros opcionales `tipoUnidad` (`FOOD_TRUCK` o `PUESTO_DESARMABLE`),
 `equilibrioAlcanzado` (`true` o `false`) y `porcentajeMinimo` (finito y mayor o igual a cero,
