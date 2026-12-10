@@ -103,11 +103,3 @@ Proyecto desarrollado para la asignatura [Orientación a Objetos 2] - [2026 - Se
 | POST | `/api/v1/empleado/crear` | Crea o reactiva un empleado en la unidad de venta del responsable y le envía al empleado un correo con sus credenciales. Controlador: `EmpleadoRestController`. | Alejandro Javier Ledesma Miño ([@AJLM97](https://github.com/AJLM97)) | [#55](https://github.com/AJLM97/TPOO2Hito2Grupo11/pull/55) |
 | GET | `/api/v1/empleado/lista-filtrada` | Devuelve una lista de empleados filtrados por unidad de venta, tipo de empleado y rango de antigüedad. Controlador: `EmpleadoRestController`. | Alejandro Javier Ledesma Miño ([@AJLM97](https://github.com/AJLM97)) | [#54](https://github.com/AJLM97/TPOO2Hito2Grupo11/pull/54) |
 
-El GET admite los filtros opcionales `tipoUnidad` (`FOOD_TRUCK` o `PUESTO_DESARMABLE`),
-`equilibrioAlcanzado` (`true` o `false`) y `porcentajeMinimo` (finito y mayor o igual a cero,
-inclusive). Pueden combinarse; sin coincidencias devuelve `[]`. El porcentaje puede superar 100.
-Cada resultado incluye el identificador, el tipo de unidad y su cálculo individual; no se compensan
-ganancias entre unidades. Se calcula con las reglas existentes a la fecha actual. Si no existe el
-festival responde 404; si no puede calcular alguna unidad, 409; ante filtros inválidos, 400.
-Para usarlo desde Swagger, primero hay que iniciar sesión como administrador: sin iniciar sesión
-se redirige al login y con otro rol responde 403.
